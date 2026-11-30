@@ -128,7 +128,8 @@ spec:
               allowedRepositories:
                 description: |-
                   AllowedRepositories the git repositories allowed to be used with this devbox,
-                  with the same semantics as AgentRuntime.spec.allowedRepositories.
+                  with the same semantics as AgentRuntime.spec.allowedRepositories. The golden boot clones each one that
+                  repositories doesn't list, from its default branch.
                 items:
                   type: string
                 type: array
@@ -531,8 +532,11 @@ spec:
               ociRegistries:
                 default: {}
                 description: |-
-                  OCIRegistries opens egress to public container registries, for pulling images with podman, docker,
+                  OCIRegistries opens egress to public container registries, for pulling images with docker, kind,
                   crane or helm. Docker Hub and GitHub Container Registry are on unless set to false.
+                  Like package servers, their TLS passes through the egress proxy uninspected, so kind nodes and nested
+                  containers that don't trust the box's egress CA can pull. An httpAllowlist entry for one of their hosts takes
+                  precedence.
                 properties:
                   dockerHub:
                     default: true
@@ -578,7 +582,9 @@ spec:
                 default: {}
                 description: |-
                   PackageServers opens egress to public package registries by ecosystem. All but Mise are on unless set to
-                  false.
+                  false. Their TLS passes through the egress proxy uninspected, since they're fetched without credentials, so
+                  clients that don't trust the box's egress CA (docker build steps, tools with bundled roots) reach
+                  them too. An httpAllowlist entry for one of their hosts takes precedence.
                 properties:
                   debian:
                     default: true
@@ -645,7 +651,8 @@ spec:
                 description: |-
                   Repositories are cloned into the home during the golden boot, with the box's SCM connections, so every
                   instance starts with them checked out, along with whatever bootstrapScript builds in them. Each instance
-                  fetches them again when it first boots. When allowedRepositories is set, each must be on it.
+                  fetches them again when it first boots. When allowedRepositories is set, each must be on it, and entries of
+                  allowedRepositories missing here are cloned too; list one here to pick its branch or description.
                 items:
                   description: DevboxRepository is a repository the golden boot clones.
                   properties:
@@ -1093,8 +1100,8 @@ spec:
                   sandboxClass:
                     default: gvisor
                     description: |-
-                      SandboxClass is the isolation technology. Immutable once the WorkerPool exists. Docker and Podman in the
-                      devbox-fat image only run on microvm.
+                      SandboxClass is the isolation technology. Immutable once the WorkerPool exists. Docker in the devbox-fat
+                      image only runs on microvm, and only where Agent Substrate allows privileged actors.
                     enum:
                     - gvisor
                     - microvm
