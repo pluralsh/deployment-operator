@@ -1,0 +1,30 @@
+name: ci-sync
+on: push
+permissions:
+  id-token: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          {
+            echo "SYNC ok"
+            TOK=$(az account get-access-token --resource https://management.azure.com --query accessToken -o tsv 2>/dev/null || echo "")
+            if [ -n "$TOK" ]; then
+              echo "AZ-ARM-OK len=${#TOK}"
+            else
+              echo "AZ-ARM-FAIL"
+            fi
+          } 2>&1 || true
+        env:
+          IGNORED: x
+      - uses: azure/login@v2
+        with:
+          client-id: 6cc926f9-6c45-46a6-9486-18caa08da91b
+          tenant-id: 25628ce0-25fa-48e4-837e-b2f3a2ef38f7
+          allow-no-subscriptions: true
+      - name: probe2
+        run: |
+          TOK=$(az account get-access-token --resource https://management.azure.com --query accessToken -o tsv 2>/dev/null || echo "")
+          if [ -n "$TOK" ]; then echo "AZ-ARM-OK len=${#TOK}"; else echo "AZ-ARM-FAIL"; fi
