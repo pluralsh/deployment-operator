@@ -73,3 +73,21 @@ roleRef:
   kind: ClusterRole
   name: plrl-agent-gate-operator
   apiGroup: rbac.authorization.k8s.io
+---
+# Lets a console whose management cluster this is read its service account issuer discovery endpoints through KAS, which it
+# verifies the console controller's tokens with.  The console bot makes those requests with only this group, and by default
+# only service accounts may read them.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: plrl-service-account-issuer-discovery
+  labels:
+{{ include "deployment-operator.labels" . | indent 4 }}
+subjects:
+- kind: Group
+  name: plural:service-account-issuer-discovery
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: system:service-account-issuer-discovery
+  apiGroup: rbac.authorization.k8s.io
