@@ -160,6 +160,11 @@ spec:
             - name: kube-dir
               mountPath: /.kube
               readOnly: false
+            # the operator proves who it is to the console with this token rather than with its deploy token, which
+            # it only uses to register the cluster
+            - name: federation-token
+              mountPath: /var/run/secrets/plural/federation
+              readOnly: true
           {{- if .Values.cache.hostPath.enabled }}
             - name: cache
               mountPath: {{ .Values.cache.dir }}
@@ -258,6 +263,14 @@ spec:
           emptyDir: {}
         - name: kube-dir
           emptyDir: {}
+        - name: federation-token
+          projected:
+            defaultMode: 0444
+            sources:
+              - serviceAccountToken:
+                  audience: plural-federation
+                  expirationSeconds: 3600
+                  path: token
         {{- if .Values.cache.hostPath.enabled }}
         - name: cache
           hostPath:
