@@ -2,6 +2,19 @@ apiVersion: v1
 entries:
   deployment-operator:
   - apiVersion: v2
+    appVersion: 0.6.84
+    created: "2026-12-28T05:06:18.107293451Z"
+    description: creates a new instance of the plural deployment operator
+    digest: 6e50c4307fcd3fa72d0a01453f2f25071b2202ce61dd649d7c95a9a632c9c0b7
+    maintainers:
+    - name: Plural
+      url: https://www.plural.sh
+    name: deployment-operator
+    type: application
+    urls:
+    - https://github.com/pluralsh/deployment-operator/releases/download/agent-v0.6.84/deployment-operator-0.6.84.tgz
+    version: 0.6.84
+  - apiVersion: v2
     appVersion: 0.6.83
     created: "2026-12-17T22:18:08.254289149Z"
     description: creates a new instance of the plural deployment operator
@@ -3121,4 +3134,4 @@ entries:
     urls:
     - https://github.com/pluralsh/deployment-operator/releases/download/deployment-operator-0.1.0/deployment-operator-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-17T22:18:08.254842601Z"
+generated: "2026-12-28T05:06:18.107677058Z"
